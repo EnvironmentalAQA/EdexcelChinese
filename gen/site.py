@@ -153,9 +153,9 @@ def question_html(q: Q, label, r, n=None, exam=False, link=True):
     intro = f"<div>{fmt(q.intro)}</div>" if q.intro else ""
     if q.audio:
         intro = (f'<div class="listen"><button class="btn sm say" data-say="{esc(q.audio)}">▶ 听 Listen</button> '
-                 '<button class="btn ghost sm stop">■ Parar</button> <label class="small">Velocidad <select class="rate"><option value="0.8">lenta</option>'
-                 '<option value="0.95" selected>normal</option><option value="1.1">rápida</option></select></label>'
-                 f'<details class="tr"><summary>Transcripción (after answering)</summary><p>{fmt(q.audio)}</p></details></div>') + intro
+                 '<button class="btn ghost sm stop">■ Stop</button> <label class="small">Speed <select class="rate"><option value="0.8">slow</option>'
+                 '<option value="0.95" selected>normal</option><option value="1.1">fast</option></select></label>'
+                 f'<details class="tr"><summary>Transcript (after answering)</summary><p>{fmt(q.audio)}</p></details></div>') + intro
     num = n or 1
     markin = f'<div class="markin">Marks awarded <input type="number" min="0" max="{q.marks}" data-q="{esc(q.id)}"> / {q.marks}</div>' if exam else ""
     return (f'<article class="q" id="{esc(q.id)}" data-id="{esc(q.id)}" data-d="{q.d}" data-ty="{qtypes(q)}">'
