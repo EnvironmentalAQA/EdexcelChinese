@@ -135,7 +135,7 @@ class Q:
     figs: List[Figure] = field(default_factory=list)
     also: List[str] = field(default_factory=list)
     title: str = ""
-    kind: str = "listen"          # "listen" · "read" · "trans_en" · "trans_cn" · "essay" · "card" · "irp" (gen/mocks.py)
+    kind: str = "listen"          # "listen" · "read" · "trans_en" · "trans_cn" · "essay" · "card" · "irp" (gen/mocks.py) · "grammar" (practice only, not in mocks)
     audio: str = ""               # listening transcript: the site reads it aloud (Mandarin voice); the mark scheme prints it
 
     @property
