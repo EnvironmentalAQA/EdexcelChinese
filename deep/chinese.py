@@ -63,7 +63,7 @@ BA_CAPS = [
 
 DEEP = [
     dict(topic="reform", title="城镇化：数据一目了然",
-         intro="Precise statistics make a Theme 4 essay or speaking answer convincing. Step through China's urbanisation since 1978.",
+         intro="Precise statistics make a Theme 4 speaking answer convincing (the themes are tested in Paper 1 and speaking; the Paper 2 essays are on your works). Step through China's urbanisation since 1978.",
          blocks=[
              ("anim", "中国城镇人口比例 1978–2023", URBAN, URBAN_CAPS),
              ("table", ["高级表达", "例句"], [
