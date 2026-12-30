@@ -8,6 +8,7 @@ Built the same way as the other Stanley Studying Section sites: everything in `s
 python tools/fetch_edexcel.py                # papers, mark schemes, reports, transcripts, speaking booklets (June 2018 – June 2025); MP3s are linked, not copied
 python tools/past.py --crops --pdfdata     # split every paper into questions; crops + print data (always pass both flags)
 python build.py                            # whole site (add --no-pdf for a fast HTML-only build)
+python tools/context.py                   # after build.py: re-cut the questions in data/context.json so each shows its own scenario / insert page
 ```
 
 Preview: the `edxspan-site` launch configuration (port 8804).
