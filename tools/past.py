@@ -406,7 +406,7 @@ def regions(doc, start, stop, top_default=45, skip_blank=True):
     """start/stop = (page, y); stop None = to the end marker / document end."""
     out = []
     pn0, y0 = start
-    pn1, y1 = stop if stop else (min(pn0 + 6, len(doc) - 1), None)
+    pn1, y1 = stop if stop else (min(pn0 + 15, len(doc) - 1), None)
     for pn in range(pn0, pn1 + 1):
         page = doc[pn]
         ls = lines_of(page)
@@ -422,6 +422,36 @@ def regions(doc, start, stop, top_default=45, skip_blank=True):
         if ye - ys > 12:
             out.append((pn, ys, ye))
     return out
+
+
+def ms_tail(doc, regs):
+    """The last question has no next question to stop it: end at the transcript, grid or back page that follows the mark scheme."""
+    for i, (pn, _, _) in enumerate(regs):
+        t = re.sub(r"\s+", " ", doc[pn].get_text()).strip()
+        if i and (len(t) < 40 or re.search(r"Assessment objectives? (?:grid|mapping|coverage)|Copyright information", t, re.I)
+                  or re.search(r"Trans?cri?pt|^Pearson Education Limited|^Edexcel and BTEC|^Oxford Cambridge and RSA|^OCR \(|contact us|^(?:Passage|Texto) 1\b", t[:400], re.I)):
+            return regs[:i]
+    return regs
+
+
+HEARD = re.compile(r"^(?:Passage|Texto|Texte)\s*(\d)")
+
+
+def transcript(doc, after, q, second=False):
+    """Regions of listening passage q in the transcript printed after page `after` (second: the simplified-character set)."""
+    heads = [(pn, l["y"], int(m.group(1))) for pn in range(after, len(doc)) for l in lines_of(doc[pn]) for m in [HEARD.match(l["t"])] if m]
+    firsts = [i for i, h in enumerate(heads) if h[2] == 1 and (i == 0 or heads[i - 1][2] != 1)]
+    if not firsts:
+        return []
+    k = firsts[-1 if second else 0]
+    nxt = next((heads[i] for i in firsts if i > k), None)
+    heads = [h for h in heads[k:] if nxt is None or h < nxt]
+    n = max([h[2] for h in heads if h[2] <= q])                      # a passage without its own heading sits under the one before
+    start = next(h for h in heads if h[2] == n)
+    stop = next((h for h in heads if h[2] > q), nxt)
+    regs = regions(doc, start[:2], (stop[0], stop[1]) if stop else None, top_default=40, skip_blank=False)
+    return [g for g in regs if g[2] - g[1] > 30 and (g[0] == start[0] or
+            not re.search(r"Transcript|Pearson Education Limited|Edexcel and BTEC", doc[g[0]].get_text().strip()[:400]))]
 
 
 def render(doc, regs, path, x0=X0, x1=X1, zoom=1.5):
@@ -549,6 +579,11 @@ def main():
                "total": total, "items": []}
         doc = pymupdf.open(qp_path)
         msdoc = pymupdf.open(os.path.join(SRC, fs["MS"])) if fs.get("MS") else None
+        n_ms = len(msdoc) if msdoc else 0
+        tr = os.path.join(SRC, fs["QP"].replace("-QP-", "-TR-"))
+        if msdoc and os.path.exists(tr):                 # some series print the listening transcript as its own file
+            msdoc.insert_pdf(pymupdf.open(tr))
+        after = max([m[0] for m in msl if m[2] <= 4], default=0) + 1 if msdoc else 0
         for i, qn in enumerate(qnums):
             ps = [p for p in parts if p["q"] == qn]
             first = ps[0]
@@ -594,7 +629,9 @@ def main():
                         sp = (later[0][0], later[0][1] + 6) if later else None
                         mregs = regions(msdoc, st, sp, top_default=40, skip_blank=False)
                         if not later:   # last question: stop at the end of the table on its last page
-                            mregs = mregs[:4]
+                            mregs = ms_tail(msdoc, [g for g in mregs if g[0] < n_ms])
+                        if item["id"].startswith("01-") and qn <= 3:       # a listening question: its passage follows the answers
+                            mregs = mregs + transcript(msdoc, n_ms if len(msdoc) > n_ms else after, qn, second=True)
                         if crops:
                             item["ms_img"] = f"{item['id']}-ms.png"
                             item["ms_size"] = render(msdoc, mregs, os.path.join(IMG, item["ms_img"]), x0=30, x1=msdoc[0].rect.width - 25, zoom=1.3)

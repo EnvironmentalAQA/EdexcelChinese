@@ -201,6 +201,10 @@ def past_html(it, r, show_topics=True):
         msimg = f'<div class="msimg crop"><img data-src="{r}past/{it["ms_img"]}" alt="mark scheme"></div>' if it.get("ms_img") else ""
     img = f'<div class="crop"><img src="{r}past/{it["img"]}" alt="{esc(past_label(it))}" loading="lazy"></div>' if it.get("img") else ""
     kind = ' <span class="ext">multiple choice</span>' if it.get("key") else ""
+    if it["id"].startswith("01-") and it["q"] <= 3:      # a listening question makes no sense without its recording
+        rec = f'<a href="{AUDIO[it["series"]]}" target="_blank">Play the recording (MP3, Pearson)</a>' if it["series"] in AUDIO else "No recording could be found for this paper"
+        tr = ("" if it["series"] in NO_TRANSCRIPT else " · the transcript is under the mark scheme") if it.get("ms_img") else ""
+        img = f'<p class="small"><b>Listening question.</b> {rec}{tr}.</p>' + img
     return (f'<article class="q past" id="{esc(it["id"])}" data-id="{esc(it["id"])}" data-d="{it["diff"]}" data-ty="past{" mcq" if it.get("key") else ""}">'
             f'<div class="qh"><div><span class="num">{esc(past_label(it))}</span>{kind} <span class="meta">{it["marks"]} mark{"s" if it["marks"] != 1 else ""}</span></div>'
             f'<div class="right">{diff(it["diff"])}<span class="stbtns"><button data-v="1">Needs work</button><button data-v="2">Secure</button></span></div></div>'
@@ -297,6 +301,7 @@ def index_page(counts, per_topic):
 
 
 PAST_ROWS = {1: [("01", "")], 2: [("02", "")], 3: [("03", "")]}
+NO_TRANSCRIPT = ("NOV21",)      # series whose mark scheme has no listening transcript
 AUDIO = {}       # series -> Pearson MP3 URL (build.py fills it from official-papers/manifest.json)
 
 
